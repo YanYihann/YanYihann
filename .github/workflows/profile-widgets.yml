@@ -1,0 +1,62 @@
+name: Refresh profile widgets
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 2 * * *'
+
+concurrency:
+  group: profile-widgets
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render public repository languages
+        uses: readme-tools/github-readme-stats-action@d82657a0e215a28ec48bfc9b3987999a279f93be
+        with:
+          card: top-langs
+          options: username=YanYihann&layout=donut&langs_count=5&card_width=350&bg_color=0D1117&border_color=30363D&title_color=84D9E7&text_color=E6EDF3&custom_title=Repository%20languages&disable_animations=true
+          path: assets/languages.svg
+
+      - name: Render contribution streaks
+        uses: DenverCoder1/github-readme-streak-stats@125aaaf200620410446ebfa51897fca3607e04fd
+        with:
+          options: user=YanYihann&background=0D1117&border=30363D&ring=FFC15E&fire=FFC15E&currStreakLabel=84D9E7&sideLabels=84D9E7&dates=ADBAC7&currStreakNum=F0F6FC&sideNums=F0F6FC&stroke=30363D&disable_animations=true
+          path: assets/streak.svg
+
+      - name: Fetch four profile trophies
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 \
+            'https://trophy.ryglcloud.net/?username=YanYihann&theme=darkhub&column=4&row=1&title=Commits,Repositories,PullRequest,Stars&margin-w=8' \
+            --output assets/trophies.svg
+
+      - name: Verify and publish the cards
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+          cards = {
+              "languages": ["Repository languages", "%"],
+              "streak": ["Current Streak", "Longest Streak"],
+              "trophies": ["Commits", "PullRequest", "Repositories", "Stars"],
+          }
+          for name, labels in cards.items():
+              root = ElementTree.parse(Path("assets") / f"{name}.svg").getroot()
+              assert root.tag == "{http://www.w3.org/2000/svg}svg", name
+              text = " ".join(root.itertext())
+              assert all(label in text for label in labels), f"Missing data in {name}"
+          PY
+          git add -- assets/languages.svg assets/streak.svg assets/trophies.svg
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Update language, streak and trophy cards"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
