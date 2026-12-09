@@ -5,11 +5,10 @@
 I'm a student at Wenzhou-Kean University. One question I work on is how to find the right material from a photo when each candidate has just one reference image.
 
 <p>
+  <a href="https://xhslink.com/o/94M4Wyp8RLS"><img src="./assets/xiaohongshu.svg" height="36" alt="小红书 RedNote · 9688864097"></a>
   <a href="https://www.instagram.com/zhi3969/"><img src="./assets/instagram.svg" height="36" alt="Instagram @zhi3969"></a>
   <a href="https://www.threads.com/@zhi3969"><img src="./assets/threads.svg" height="36" alt="Threads @zhi3969"></a>
 </p>
-
-RedNote / 小红书 · `9688864097`
 
 ### Selected projects
 
