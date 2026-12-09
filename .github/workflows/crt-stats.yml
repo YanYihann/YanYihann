@@ -1,0 +1,35 @@
+name: Refresh CRT profile card
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
+
+concurrency:
+  group: crt-profile-card
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render the road trip CRT card
+        uses: LuciNyan/pixel-profile/action@7a7937a63421dd6eba82aaae31f73e85df8d9f94
+        with:
+          crt_outputs: assets/crt-stats.png?username=YanYihann&include_all_commits=true
+
+      - name: Publish the rendered image
+        run: |
+          test -s assets/crt-stats.png
+          git add -- assets/crt-stats.png
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Refresh CRT profile statistics"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
