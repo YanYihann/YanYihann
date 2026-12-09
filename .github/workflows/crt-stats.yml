@@ -17,10 +17,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Render the road trip CRT card
-        uses: LuciNyan/pixel-profile/action@7a7937a63421dd6eba82aaae31f73e85df8d9f94
+      - name: Check out the Pixel Profile renderer
+        uses: actions/checkout@v4
         with:
-          crt_outputs: assets/crt-stats.png?username=YanYihann&include_all_commits=true
+          repository: LuciNyan/pixel-profile
+          ref: 7a7937a63421dd6eba82aaae31f73e85df8d9f94
+          path: .pixel-profile
+          sparse-checkout: action
+          persist-credentials: false
+
+      - name: Query public star totals with the repository token
+        shell: python
+        run: |
+          import re
+          from pathlib import Path
+          bundle = Path(".pixel-profile/action/libs/index.js")
+          source = bundle.read_text()
+          # The renderer only needs the total, not access to the stargazer list.
+          source, count = re.subn(r"stargazers\s*\{\s*totalCount\s*\}", "stargazerCount", source)
+          assert count == 1 and source.count(".stargazers.totalCount") == 2
+          bundle.write_text(source.replace(".stargazers.totalCount", ".stargazerCount"))
+
+      - name: Render the black CRT card with the account avatar
+        uses: ./.pixel-profile/action
+        with:
+          outputs: assets/crt-stats.png?username=YanYihann&theme=crt
 
       - name: Publish the rendered image
         run: |
